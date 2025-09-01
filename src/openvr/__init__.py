@@ -6668,14 +6668,16 @@ class IVRScreenshots(object):
             supportedTypesArg = None
             types = 0
         elif isinstance(supportedTypes, ctypes.Array):
-            supportedTypesArg = byref(supportedTypes[0])
+            supportedTypesArg = ctypes.cast(supportedTypes, ctypes.POINTER(EVRScreenshotType))
             types = len(supportedTypes)
         else:
             supportedTypes = (EVRScreenshotType * 1)()
-            supportedTypesArg = byref(supportedTypes[0])
+            supportedTypes[0] = EVRScreenshotType(openvr.VRScreenshotType_Stereo)
+            supportedTypesArg = ctypes.cast(supportedTypes, ctypes.POINTER(EVRScreenshotType))
             types = 1
         error = fn(supportedTypesArg, types)
         openvr.error_code.ScreenshotError.check_error_value(error)
+
 
     def getScreenshotPropertyType(self, screenshotHandle):
         """
